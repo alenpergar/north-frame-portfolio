@@ -18,8 +18,11 @@ export const COPY = {
       "title": "Spletne strani za podjetja, ki želijo več.",
       "body": "Oblikujemo sodobne spletne strani, ki vaše podjetje predstavijo jasno in profesionalno. Še pred naročilom pripravimo brezplačen osnutek naslovne strani, brez obveznosti.",
       "cta": "Brezplačen osnutek naslovne strani",
-      "alt": "DRYPOINT, napis Prvi osnutek in risana pokrajina",
-      "caption": "Prvi osnutek"
+      "alt": "Spletna stran Hiše Žilavec na računalniku",
+      "altPhone": "Spletna stran Hiše Žilavec na telefonu",
+      "desktop": "Računalnik",
+      "phone": "Telefon",
+      "caption": "En projekt. Vsak zaslon."
     },
     "work": {
       "title": "Izbrano delo",
@@ -199,8 +202,11 @@ export const COPY = {
       "title": "Websites for businesses that want more.",
       "body": "We design modern websites that present your business clearly and professionally. Before you order, we prepare a free homepage draft, with no obligation.",
       "cta": "Get a free homepage draft",
-      "alt": "DRYPOINT, the words First draft and a drawn landscape",
-      "caption": "First draft"
+      "alt": "The Hiše Žilavec website on a desktop screen",
+      "altPhone": "The Hiše Žilavec website on a phone",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "caption": "One project. Every screen."
     },
     "work": {
       "title": "Selected work",

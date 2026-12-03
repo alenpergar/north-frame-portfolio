@@ -47,7 +47,18 @@ export function Home({ locale }: { locale: Locale }) {
           <figure className="work lead">
             <div className="sheet">
               <div className="plate">
-                <Image src={`/images/home/print-${locale}.jpg`} alt={t.hero.alt} width={1500} height={1050} priority sizes="(max-width: 900px) 100vw, 60vw" quality={90} />
+                <div className="screens">
+                  <div className="screen">
+                    <p className="dim" aria-hidden="true"><span>1440 px</span></p>
+                    <Image src="/images/home/hero-zilavec-desktop.jpg" alt={t.hero.alt} width={2880} height={1800} priority sizes="(max-width: 900px) 70vw, 44vw" quality={90} />
+                    <p className="of" aria-hidden="true">{t.hero.desktop}</p>
+                  </div>
+                  <div className="screen">
+                    <p className="dim" aria-hidden="true"><span>390 px</span></p>
+                    <Image src="/images/home/hero-zilavec-phone.jpg" alt={t.hero.altPhone} width={780} height={1560} priority sizes="(max-width: 900px) 20vw, 12vw" quality={90} />
+                    <p className="of" aria-hidden="true">{t.hero.phone}</p>
+                  </div>
+                </div>
               </div>
               <i className="roller" aria-hidden="true" />
             </div>
@@ -55,7 +66,7 @@ export function Home({ locale }: { locale: Locale }) {
               <span>
                 <em>{t.hero.caption}</em>
               </span>
-              <span>DRYPOINT</span>
+              <span>Hiše Žilavec</span>
             </figcaption>
           </figure>
         </section>

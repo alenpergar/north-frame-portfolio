@@ -175,3 +175,16 @@ body:has(.dp) { background: #1D1E20; }
 :where(.dp) .lost h1{font-size:clamp(40px,5vw,64px);line-height:1.15;max-width:16ch}
 :where(.dp) .lost p{max-width:44ch}
 :where(.dp) .lost .actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin-top:8px}
+
+/* Hero: one client project on two screens, both drawn to the same scale */
+.dp .hero .sheet { background: none; padding: 0; box-shadow: none; }
+.dp .hero .plate { background: var(--stone); color: var(--ink); border-radius: 0; box-shadow: none !important; padding: clamp(18px, 3vw, 44px) clamp(14px, 2.4vw, 36px) clamp(14px, 2vw, 28px); }
+.dp .hero .plate img { box-shadow: none; }
+.dp .hero .screens { display: grid; grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr); gap: clamp(10px, 2.4vw, 34px); align-items: end; }
+.dp .hero .dim { position: relative; height: 30px; margin-bottom: 6px; text-align: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.dp .hero .dim::before { content: ""; position: absolute; left: 0; right: 0; top: 15px; height: 9px; border: solid #1b1c1e80; border-width: 0 1px; background: linear-gradient(#1b1c1e80, #1b1c1e80) center / 100% 1px no-repeat; }
+.dp .hero .dim span { position: relative; top: -7px; }
+.dp .hero .of { margin-top: 10px; font-size: 13px; color: #464749; }
+@media (max-width: 600px) {
+  .dp .hero .dim { font-size: 11px; }
+}
