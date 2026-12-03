@@ -1,5 +1,5 @@
-import { SellPage } from "@/components/sell/sell-page";
+import { Home } from "@/components/dp/home";
 
-export default function Home() {
-  return <SellPage locale="en" />;
+export default function Page() {
+  return <Home locale="en" />;
 }

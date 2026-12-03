@@ -9,9 +9,10 @@ const FROM_EMAIL = "DRYPOINT <hello@drypointcreative.com>";
 // Stable, locale-independent keys: the form submits these, never the
 // translated label, so a submission validates the same way in either language.
 // Must stay in step with `contact.projectTypes` in lib/i18n/{sl,en}.ts.
-const PROJECT_TYPES = ["start", "business", "premium", "redesign", "unsure"];
+const PROJECT_TYPES = ["concept", "start", "business", "premium", "redesign", "unsure"];
 
 const PROJECT_TYPE_LABELS: Record<string, string> = {
+  concept: "Free homepage draft",
   start: "START package (€200)",
   business: "BUSINESS package (€350)",
   premium: "PREMIUM package (€550)",
@@ -70,7 +71,7 @@ function validate(body: unknown): { data: ContactPayload } | { error: string } {
 
   return {
     data: {
-      name: name.trim(),
+      name: name.trim().replace(/\s+/g, " "),
       email: trimmedEmail,
       projectType,
       message: message.trim(),
@@ -87,21 +88,86 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#039;");
 }
 
+const MAX_BODY_BYTES = 40_000;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+
+// Per server instance: it stops a single sender flooding the inbox, but it is
+// not shared between serverless instances and resets on a cold start.
+const hits = new Map<string, number[]>();
+
+/** Seconds to wait, or 0 if this sender may send now (and is counted). */
+function retryAfter(ip: string, now = Date.now()) {
+  if (hits.size > 1000) {
+    for (const [key, times] of hits) {
+      if (times.every((t) => now - t >= RATE_WINDOW_MS)) hits.delete(key);
+    }
+  }
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX) {
+    hits.set(ip, recent);
+    return Math.ceil((Math.min(...recent) + RATE_WINDOW_MS - now) / 1000);
+  }
+  hits.set(ip, [...recent, now]);
+  return 0;
+}
+
+// Vercel sets x-real-ip itself, so a visitor cannot choose it there.
+function clientIp(request: Request) {
+  return (
+    request.headers.get("x-real-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown"
+  );
+}
+
+// The form posts to its own origin. Comparing with the Host header keeps this
+// true on production, preview deployments and localhost without a list.
+function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: "Request not allowed." }, { status: 403 });
+  }
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 415 });
+  }
+
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("RESEND_API_KEY is not set");
     return NextResponse.json(
       { error: "Email is not configured on the server." },
-      { status: 500 }
+      { status: 503 }
     );
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  // Honeypot: people never see this field. Nothing is sent; the reply looks
+  // like success so a bot does not learn to leave it empty.
+  const trap = (body as { website?: unknown } | null)?.website;
+  if (typeof trap === "string" && trap.trim() !== "") {
+    return NextResponse.json({ ok: true });
   }
 
   const result = validate(body);
@@ -112,6 +178,16 @@ export async function POST(request: Request) {
   const { name, email, projectType, message } = result.data;
   // The form submits a key; the notification shows a readable label.
   const projectTypeLabel = PROJECT_TYPE_LABELS[projectType] ?? projectType;
+
+  // Counted only for messages that would really be sent, so correcting a typo
+  // never uses up the allowance.
+  const wait = retryAfter(clientIp(request));
+  if (wait > 0) {
+    return NextResponse.json(
+      { error: "Too many messages. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(wait) } }
+    );
+  }
 
   try {
     const resend = new Resend(apiKey);

@@ -25,6 +25,9 @@ const site: Record<Locale, { title: string; description: string; ogDescription: 
   },
 };
 
+/** The sharing card carries the headline, so each language has its own. */
+const ogImage: Record<Locale, string> = { sl: "/og-image.png", en: "/og-image-en.png" };
+
 /** The other locale's Open Graph code, for og:locale:alternate. */
 const otherOgLocale = (locale: Locale) => ogLocale[locale === "en" ? "sl" : "en"];
 
@@ -66,7 +69,7 @@ export function siteMetadata(locale: Locale): Metadata {
       url: localePath(locale, "/"),
       images: [
         {
-          url: "/og-image.png",
+          url: ogImage[locale],
           width: 1200,
           height: 630,
           alt: s.title,
@@ -77,7 +80,7 @@ export function siteMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title: s.title,
       description: s.ogDescription,
-      images: ["/og-image.png"],
+      images: [ogImage[locale]],
     },
   };
 }
@@ -102,7 +105,7 @@ export function caseStudyMetadata(locale: Locale): Metadata {
       url: localePath(locale, path),
       images: [
         {
-          url: "/og-image.png",
+          url: ogImage[locale],
           width: 1200,
           height: 630,
           alt: t.ogTitle,
@@ -115,7 +118,7 @@ export function caseStudyMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title: t.ogTitle,
       description: t.ogDescription,
-      images: ["/og-image.png"],
+      images: [ogImage[locale]],
     },
   };
 }
@@ -143,7 +146,7 @@ export function privacyMetadata(locale: Locale): Metadata {
       url: localePath(locale, path),
       images: [
         {
-          url: "/og-image.png",
+          url: ogImage[locale],
           width: 1200,
           height: 630,
           alt: socialTitle,
@@ -156,7 +159,7 @@ export function privacyMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title: socialTitle,
       description: t.metaDescription,
-      images: ["/og-image.png"],
+      images: [ogImage[locale]],
     },
   };
 }

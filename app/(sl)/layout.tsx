@@ -10,9 +10,8 @@ export default function SlLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // suppressHydrationWarning: the pre-paint intro script sets data-intro on
-    // <html> before React hydrates (see components/sell/loader.tsx), which React
-    // would otherwise report as an attribute mismatch on a return visit.
+    // suppressHydrationWarning: the pre-paint script on the homepage adds a class
+    // to <html> before React hydrates (components/dp/press-flag.ts).
     <html
       lang={htmlLang.sl}
       data-scroll-behavior="smooth"
