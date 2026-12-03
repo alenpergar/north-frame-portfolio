@@ -14,7 +14,7 @@ body:has(.dp) { background: #1D1E20; }
 :where(.dp) .menu { border-block: 1px solid var(--rule); background: var(--graphite); }
 :where(.dp) .menu nav { display: block; white-space: normal; padding-block: 8px 20px; }
 :where(.dp) .menu nav a { display: flex; min-height: 52px; font-size: 18px; color: var(--ivory); border-bottom: 1px solid var(--rule); }
-:where(.dp) .menu nav a:last-child { border-bottom: 0; }
+:where(.dp) .menu nav a:last-child { border-bottom: 0; font-size: 14px; color: var(--soft); align-items: center; }
 :where(.dp) .menu nav a[aria-current] { color: var(--link); }
 @media (max-width: 600px) {
   :where(.dp) .head-end { gap: 10px; }

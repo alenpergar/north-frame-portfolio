@@ -89,7 +89,7 @@ export function Header({ locale, path }: { locale: Locale; path: string }) {
               {l.label}
             </a>
           ))}
-          <a {...language}>{other === "en" ? "English" : "Slovenščina"}</a>
+          <a {...language}>{other.toUpperCase()}</a>
         </nav>
       </div>
     </>
